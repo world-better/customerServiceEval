@@ -1,0 +1,30 @@
+prompts:
+  - file://system_prompt.txt
+
+evaluateOptions:
+  maxConcurrency: 1
+  delay: 4000
+  maxRetries: 0
+
+providers:
+  - id: python:rag_agent.py
+    config:
+      llmProvider: openrouter
+      llmModel: google/gemini-2.5-flash
+
+defaultTest:
+  assert:
+    - type: javascript
+      value: |
+        try {
+          const body = JSON.parse(output);
+          return typeof body.answer === "string" && body.answer.length < 500;
+        } catch {
+          return false;
+        }
+    - type: llm-rubric
+      value: file://rubric.txt
+      threshold: 0.75
+
+
+tests: file://cases.jsonl
